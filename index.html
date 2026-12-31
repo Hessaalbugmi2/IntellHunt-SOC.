@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>IntelHunt SOC Platform</title>
+<meta name="claude:search" content="A dark, gold-accented SOC console for Cortex XSIAM analysts. Search an alert to get its MITRE mapping, hunt path and XQL; replay sample Windows and Linux attack logs; parse pasted logs; correlate alerts, write graded incident reports, and train interns with log games and case files. Similar to a threat-hunting playbook or SOC runbook tool.">
+<meta name="description" content="IntelHunt — SOC threat intelligence and hunting platform for Cortex XSIAM">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="assets/css/styles.css">
+
+</head>
+<body>
+<div class="shell">
+  <aside class="rail" id="rail" aria-label="Main navigation">
+    <div class="railtop">
+      <a class="brand" href="#home" aria-label="IntelHunt home">
+        <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="15.5" fill="none" stroke="#2f3641" stroke-width="1.5"/><circle cx="17" cy="17" r="9" fill="none" stroke="#2f3641" stroke-width="1.2"/><path d="M17 1.5 V7 M17 27 V32.5 M1.5 17 H7 M27 17 H32.5" stroke="#c9a96a" stroke-width="1.5"/><circle cx="17" cy="17" r="3" fill="#c9a96a"/><path d="M17 17 L28 9" stroke="#c9a96a" stroke-width="1.2" opacity=".7"/></svg>
+        <div><div class="wm">Intel<em>Hunt</em></div><small>SOC Threat Intelligence</small></div>
+      </a>
+      <span class="curpage" id="curPage">Command Center</span>
+      <button class="kbar" id="openPal" aria-label="Search anything"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span>Search anything</span><kbd>Ctrl K</kbd></button>
+      <button class="menubtn" id="menuBtn" aria-label="Open menu" aria-expanded="false" aria-controls="drawer"><span></span><span></span><span></span></button>
+    </div>
+    <div class="drawer" id="drawer">
+      <div class="drawer-h"><span class="wm">Intel<em>Hunt</em></span><button class="drawer-x" id="menuClose" aria-label="Close menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+      <nav id="nav"></nav>
+      <div class="status"><i></i>Under development</div>
+      <div class="drawer-f">© <span class="yr2"></span> Hessa Albaqami</div>
+    </div>
+  </aside>
+  <div class="scrim" id="scrim" hidden></div>
+
+  <div class="work">
+  <main>
+
+  <!-- COMMAND CENTER -->
+  <section class="view" id="v-home">
+    <div class="hero">
+      <div class="head">
+        <div class="eyebrow">Command Center</div>
+        <h1>Every alert, a <em>hunting plan</em>.</h1>
+        <p class="lede">Type any alert name and get its category, MITRE ATT&amp;CK mapping, the insights it can give you, exactly where to look in Cortex XSIAM, and ready XQL hunts.</p>
+      </div>
+      <div class="search">
+        <div class="searchbox">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+          <input id="hq" type="text" autocomplete="off" spellcheck="false" placeholder="Search an alert: LSASS, beaconing, DCSync…" aria-label="Search an alert">
+          <kbd>/</kbd>
+        </div>
+        <div class="sugg" id="hsugg" hidden></div>
+      </div>
+    </div>
+    <div class="stats" id="homeStats"></div>
+    <div class="two">
+      <div class="panel"><div class="panel-h"><h3>Your shift in IntelHunt</h3><span class="muted small">Click a stage to open its tool</span></div><div id="homeRing"></div></div>
+      <div class="panel"><div class="panel-h"><h3>Critical alerts to know first</h3><span class="muted small">Highest impact if missed</span></div><ul class="list" id="homeCrit"></ul></div>
+    </div>
+    <div class="panel"><div class="panel-h"><h3>Library coverage by tactic</h3><span class="muted small">Alerts per MITRE tactic</span></div><div id="homeBars"></div></div>
+    <div><div class="panel-h"><h3>Tools</h3></div><div class="tools" id="homeTools"></div></div>
+    <div class="panel"><div class="panel-h"><h3>Recently opened</h3><span class="muted small">On this browser</span></div><ul class="list" id="homeRecent"></ul></div>
+  </section>
+
+  <!-- ALERT HUNT -->
+  <section class="view" id="v-hunt" hidden>
+    <div class="head">
+      <div class="eyebrow">Alert Hunt</div>
+      <h2>Search an alert to get its explanation, insights, hunt path and XQL.</h2>
+    </div>
+    <div class="panel">
+      <div class="search">
+        <div class="searchbox">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+          <input id="q" type="text" autocomplete="off" spellcheck="false" placeholder="e.g. encoded PowerShell, Kerberoasting, DNS tunneling…" aria-label="Alert name">
+          <button class="btn" id="go">Hunt</button>
+        </div>
+        <div class="sugg" id="sugg" hidden></div>
+      </div>
+      <div class="cats" id="cats"></div>
+    </div>
+    <div id="dossier" class="stack"></div>
+  </section>
+
+  <!-- LOG LAB -->
+  <section class="view" id="v-logs" hidden>
+    <div class="head">
+      <div class="eyebrow">Log Lab</div>
+      <h2>Read real-looking Windows and Linux attack logs, line by line.</h2>
+      <p class="lede">Seven attack scenarios written as the raw logs you will meet: Sysmon, Security, System, PowerShell and Defender on Windows; auth.log, auditd, syslog, nginx and shell history on Linux. Replay the attack, click any line to decode its fields, and jump to the hunt guide and XQL.</p>
+    </div>
+    <div class="panel">
+      <div class="panel-h"><h3>Scenarios</h3><div class="segs" id="llOs"></div></div>
+      <div class="llgrid" id="llList"></div>
+      <p class="dim small" style="margin:12px 0 0">Sample data: hosts, accounts, IPs and hashes are fictional (documentation IP ranges and corp.example).</p>
+    </div>
+    <div class="panel dhead" id="llHead" style="--sevc:var(--crit)"></div>
+    <div class="ll-work"><div class="console" id="llCon"></div><div class="panel det" id="llDet"></div></div>
+    <div class="two"><div class="panel" id="llQ"></div><div class="panel" id="llSrc"></div></div>
+    <div class="panel"><div class="panel-h"><h3>Field decoder</h3><span class="muted small">What the important log fields mean, and where they land in XSIAM</span></div><div id="llGloss"></div></div>
+  </section>
+
+  <!-- LOG PARSER -->
+  <section class="view" id="v-logparse" hidden>
+    <div class="head">
+      <div class="eyebrow">Log Parser</div>
+      <h2>Paste any log. It is parsed, explained and turned into a hunt.</h2>
+      <p class="lede">Understands Windows event XML and rendered text, JSON, Linux syslog and auth.log (sshd, sudo, cron, useradd), auditd (including hex-encoded arguments), and web access logs. Paste many lines at once for a summary of IPs, accounts, failures and successes.</p>
+    </div>
+    <div class="panel">
+      <div class="panel-h"><h3>Log input</h3><button class="btn ghost sm" id="lpClear">Clear</button></div>
+      <textarea class="field" id="lpIn" spellcheck="false" style="min-height:150px" aria-label="Log input"></textarea>
+      <div class="row" style="margin-top:10px"><button class="btn" id="lpGo">Parse &amp; analyze</button><span id="lpEx" class="row"><span class="muted small">Samples:</span></span></div>
+    </div>
+    <div id="lpOut"></div>
+  </section>
+
+  <!-- CORRELATOR -->
+  <section class="view" id="v-correlate" hidden>
+    <div class="head">
+      <div class="eyebrow">Incident Correlator</div>
+      <h2>Add the alerts from one incident and see the full attack story.</h2>
+      <p class="lede">The correlator places each alert on the kill chain, names the most likely attack type, and tells you which stages to hunt next.</p>
+    </div>
+    <div class="panel">
+      <div class="search">
+        <div class="searchbox">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+          <input id="cq" type="text" autocomplete="off" spellcheck="false" placeholder="Add an alert to this incident…" aria-label="Add alert">
+          <button class="btn ghost sm" id="cClear">Clear</button>
+        </div>
+        <div class="sugg" id="csugg" hidden></div>
+      </div>
+      <div class="sel" id="csel"></div>
+    </div>
+    <div class="panel"><div class="panel-h"><h3>Kill chain coverage</h3><span class="score" id="cRisk"></span></div><div class="ribbon" id="cRib"></div></div>
+    <div class="two">
+      <div class="panel">
+        <div class="panel-h"><h3>Attack hypothesis</h3></div>
+        <div class="hyp" id="cHyp"></div>
+        <p class="muted" id="cHypW" style="margin:0"></p>
+        <div class="panel-h" style="margin-top:20px"><h3>Attack story</h3></div>
+        <ol class="timeline" id="cTl"></ol>
+      </div>
+      <div class="stack">
+        <div class="panel"><div class="panel-h"><h3>Hunt next</h3><span class="muted small">Stages that usually follow</span></div><ul class="ins" id="cNext"></ul></div>
+        <div class="panel"><div class="panel-h"><h3>Scope the incident</h3><button class="btn ghost sm" id="cToReport">Send to report →</button></div><div class="vars" id="cVars"></div><div id="cXql"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- COPILOT -->
+  <section class="view" id="v-copilot" hidden>
+    <div class="head">
+      <div class="eyebrow">Verdict Copilot</div>
+      <h2>Tick the evidence you found. Get a score and the next move.</h2>
+      <p class="lede">The score starts from the alert severity and moves with each piece of evidence. It supports the analyst's decision; it does not replace it.</p>
+    </div>
+    <div class="two">
+      <div class="panel">
+        <div class="panel-h"><h3>Evidence</h3></div>
+        <label class="lbl" for="cpAlert">Alert under review</label>
+        <select class="field" id="cpAlert" style="margin:4px 0 14px"></select>
+        <div id="cpQs"></div>
+      </div>
+      <div class="stack">
+        <div class="panel">
+          <div class="panel-h"><h3>Verdict</h3><span class="score" id="cpScore"></span></div>
+          <div class="gauge"><i id="cpNeedle"></i></div>
+          <div class="gscale"><span>0 benign</span><span>40</span><span>70</span><span>100 malicious</span></div>
+          <div class="verdict" id="cpVerdict"></div>
+          <p class="muted" id="cpWhy" style="margin:8px 0 0"></p>
+        </div>
+        <div class="panel"><div class="panel-h"><h3>How the score was built</h3><span class="muted small">Dashed lines: 40 investigate · 70 escalate</span></div><div id="cpWf"></div></div>
+        <div class="panel">
+          <div class="panel-h"><h3>Decision path in XSIAM</h3></div>
+          <ol class="steps" id="cpPath"></ol>
+          <div class="row" style="margin-top:16px">
+            <button class="btn" id="cpLog">Add verdict to report</button>
+            <button class="btn ghost" id="cpOpen">Open hunt guide</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ASK -> XQL -->
+  <section class="view" id="v-ask" hidden>
+    <div class="head">
+      <div class="eyebrow">Ask → XQL</div>
+      <h2>Describe the hunt in plain English. Get XQL with every line explained.</h2>
+      <p class="lede">Understands processes, hosts, users, IPs, ports, domains, hashes, file extensions, timeframes, failed or successful logins, and whether you want raw events, counts or hosts.</p>
+    </div>
+    <div class="panel">
+      <div class="searchbox">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16v11H8l-4 4z"/></svg>
+        <input id="aq" type="text" autocomplete="off" spellcheck="false" aria-label="Hunt question">
+        <button class="btn" id="aGo">Build query</button>
+      </div>
+      <div class="row" style="margin-top:12px" id="aEx"><span class="muted small">Try:</span></div>
+    </div>
+    <div class="two">
+      <div class="panel"><div class="panel-h"><h3>Generated XQL</h3></div><div id="aOut"></div></div>
+      <div class="panel"><div class="panel-h"><h3>What each line does</h3></div><ul class="explain" id="aExp"></ul></div>
+    </div>
+  </section>
+
+  <!-- COMMAND ANALYZER -->
+  <section class="view" id="v-cmd" hidden>
+    <div class="head">
+      <div class="eyebrow">Command Analyzer</div>
+      <h2>Paste a command line. It is decoded, scored and mapped to MITRE.</h2>
+      <p class="lede">Copy the command line from Causality View. Encoded PowerShell and base64 strings are decoded automatically, every suspicious pattern is explained, and a hunt query is built to find the same command on other hosts.</p>
+    </div>
+    <div class="panel">
+      <div class="panel-h"><h3>Command line</h3><button class="btn ghost sm" id="cmdSample">Load example</button></div>
+      <textarea class="field" id="cmdIn" spellcheck="false" style="min-height:110px" aria-label="Command line"></textarea>
+      <div class="row" style="margin-top:10px"><button class="btn" id="cmdGo">Analyze</button></div>
+    </div>
+    <div class="panel"><div class="panel-h"><h3>Attack chain inside this command</h3><span class="muted small">Findings ordered by MITRE tactic</span></div><div id="cmdChain"></div></div>
+    <div class="two">
+      <div class="stack">
+        <div class="panel"><div class="panel-h"><h3>Risk</h3><span class="score" id="cmdScore"></span></div><div class="gauge"><i id="cmdNeedle"></i></div><div class="verdict" id="cmdVerdict"></div></div>
+        <div class="panel"><div class="panel-h"><h3>Findings</h3></div><ul class="flags" id="cmdFlags"></ul></div>
+      </div>
+      <div class="stack">
+        <div class="panel"><div class="panel-h"><h3>Decoded content</h3></div><div id="cmdDec"></div></div>
+        <div class="panel"><div class="panel-h"><h3>Indicators found</h3></div><div class="iocs" id="cmdIoc"></div></div>
+        <div class="panel"><div class="panel-h"><h3>Hunt this command</h3></div><div id="cmdXql"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- IOC HUNTER -->
+  <section class="view" id="v-ioc" hidden>
+    <div class="head">
+      <div class="eyebrow">IOC Hunter</div>
+      <h2>Paste any text. Indicators are extracted and turned into fleet-wide hunts.</h2>
+    </div>
+    <div class="two">
+      <div class="panel">
+        <div class="panel-h"><h3>Input</h3><button class="btn ghost sm" id="hSample">Load example</button></div>
+        <textarea class="field" id="hIn" spellcheck="false" aria-label="Text with indicators"></textarea>
+        <div class="row" style="margin-top:10px"><button class="btn" id="hGo">Extract &amp; build hunts</button><span class="muted small">Defanged values (hxxp, [.]) are restored automatically.</span></div>
+      </div>
+      <div class="panel">
+        <div class="panel-h"><h3>Extracted indicators</h3><div class="row"><span class="score" id="hCount"></span><button class="btn ghost sm" id="hDefang">Copy defanged</button><button class="btn ghost sm" id="hRefang">Copy refanged</button></div></div>
+        <div class="iocs" id="hOut"></div>
+      </div>
+    </div>
+    <div class="panel"><div class="panel-h"><h3>Hunt queries</h3><span class="muted small">Run in Query Builder, then check matches in Threat Intel Management</span></div><div id="hXql"></div></div>
+  </section>
+
+  <!-- REPORT -->
+  <section class="view" id="v-report" hidden>
+    <div class="head">
+      <div class="eyebrow">Report Builder</div>
+      <h2>Turn an investigation into a report your lead can act on.</h2>
+      <p class="lede">Pick a template, load a Log Lab scenario or use the alerts already in the Incident Correlator, and fill in what you found. The quality coach grades the report while you write.</p>
+    </div>
+    <div class="panel">
+      <div class="rstart">
+        <div><div class="dg-cap">Template</div><div class="segs" id="rTpl"></div><p class="muted small" id="rTplD" style="margin:6px 0 0">Full technical report for your lead and the IR team</p></div>
+        <div><div class="dg-cap">Start from a scenario</div><div class="row"><select class="field" id="rScen" aria-label="Log Lab scenario" style="max-width:320px"></select><button class="btn ghost" id="rLoad">Load</button></div><p class="muted small" id="rSrcNote" style="margin:6px 0 0">Or use the alerts in the Incident Correlator.</p></div>
+      </div>
+    </div>
+    <div class="two">
+      <div class="stack">
+        <div class="panel">
+          <div class="panel-h"><h3>Case details</h3></div>
+          <div class="grid-form">
+            <label class="lbl" for="rId">Incident ID<input class="field sans" id="rId" placeholder="Incident number"></label>
+            <label class="lbl" for="rAnalyst">Analyst<input class="field sans" id="rAnalyst" placeholder="Your name"></label>
+            <label class="lbl" for="rSev">Severity<select class="field" id="rSev"><option>Critical</option><option selected>High</option><option>Medium</option><option>Low</option></select></label>
+            <label class="lbl" for="rStatus">Status<select class="field" id="rStatus"><option>Open – investigating</option><option>Contained</option><option>Eradicated</option><option>Closed</option></select></label>
+            <label class="lbl" for="rVerdict">Verdict<select class="field" id="rVerdict"><option>True positive</option><option>Benign true positive</option><option>False positive</option><option selected>Inconclusive</option></select></label>
+            <label class="lbl" for="rConf">Confidence<select class="field" id="rConf"><option>High</option><option selected>Medium</option><option>Low</option></select></label>
+            <label class="lbl" for="rWindow">Time window (UTC)<input class="field" id="rWindow" placeholder="2026-12-21 08:14–08:22"></label>
+            <label class="lbl" for="rHosts">Affected hosts<input class="field" id="rHosts" placeholder="host1, host2"></label>
+            <label class="lbl" for="rUsers">Affected accounts<input class="field" id="rUsers" placeholder="user1, user2"></label>
+          </div>
+          <label class="lbl" for="rNotes" style="margin-top:12px">Analyst notes / case summary<textarea class="field sans" id="rNotes" style="min-height:100px" placeholder="Who, what, where, when, in your own words"></textarea></label>
+          <div id="rIntern" class="stack" style="margin-top:12px;gap:12px" hidden>
+            <label class="lbl" for="rLearn">What I learned<textarea class="field sans" id="rLearn" style="min-height:70px" placeholder="One concrete thing, for example what GrantedAccess 0x1010 means"></textarea></label>
+            <label class="lbl" for="rAsk">Questions for my mentor<textarea class="field sans" id="rAsk" style="min-height:60px" placeholder="What are you still unsure about?"></textarea></label>
+          </div>
+          <div class="panel-h" style="margin-top:16px"><h3>Actions taken</h3></div>
+          <div class="checks" id="rActs"></div>
+          <label class="lbl" for="rIoc" style="margin-top:14px">Indicators (paste any text)<textarea class="field" id="rIoc" style="min-height:80px"></textarea></label>
+        </div>
+        <div class="panel" id="rQual"></div>
+      </div>
+      <div class="panel rout"><div class="panel-h"><h3>Generated report</h3><div class="row"><div class="segs" id="rFmt"></div><button class="btn sm" id="rCopy">Copy report</button></div></div><textarea class="field" id="rOut" readonly style="min-height:760px" aria-label="Report"></textarea></div>
+    </div>
+  </section>
+
+  <!-- INTERN ACADEMY -->
+  <section class="view" id="v-academy" hidden>
+    <div class="panel ac-hero">
+      <div class="ac-l">
+        <div class="eyebrow">Intern Academy</div>
+        <h2>Learn the SOC by reading real-looking logs and closing cases.</h2>
+        <p class="lede">Daily challenges, log games, seven case files, badges and a 30-day path that ends with you ready for a shift. Everything runs on the Log Lab's sample Windows and Linux logs.</p>
+        <label class="lbl" for="acName" style="max-width:320px">Your name<input class="field sans" id="acName" placeholder="Intern name" autocomplete="off"></label>
+      </div>
+      <div class="ac-r"><div class="ac-rank" id="acRank"></div><div class="ac-stats" id="acStats"></div></div>
+    </div>
+    <div><div class="panel-h"><h3>Play</h3><span class="muted small">Pick a game</span></div><div class="acmodes" id="acModes"></div></div>
+    <div class="panel acg" id="acGame"></div>
+    <div class="panel"><div class="panel-h"><h3>30-day intern path</h3><span class="score" id="acPathP"></span></div><div id="acPath"></div></div>
+    <div class="two">
+      <div class="panel"><div class="panel-h"><h3>Badges</h3></div><div id="acBadges"></div></div>
+      <div class="panel"><div class="panel-h"><h3>Ranks</h3><button class="btn ghost sm" id="acReset">Reset progress</button></div><div id="acLadder"></div><p class="dim small" style="margin:12px 0 0">Progress is saved in this browser only.</p></div>
+    </div>
+  </section>
+
+  <!-- XSIAM DEEP DIVE -->
+  <section class="view" id="v-xsiam" hidden>
+    <div class="head">
+      <div class="eyebrow">Cortex XSIAM Deep Dive</div>
+      <h2>How XSIAM works, and what each part tells a SOC analyst.</h2>
+      <p class="lede">Every module explained with where to find it, the insights you can pull from it, and tips from day-to-day SOC work. Menu names can differ slightly between XSIAM versions.</p>
+    </div>
+    <div class="panel"><div class="panel-h"><h3>XSIAM architecture</h3><span class="muted small">From raw data to the analyst. Click a highlighted part to learn it.</span></div><div id="xFlow"></div></div>
+    <div class="kgrid"><div class="ktoc" id="xToc"></div><div class="panel kcard" id="xCard"></div></div>
+  </section>
+
+  <!-- XQL -->
+  <section class="view" id="v-xql" hidden>
+    <div class="head">
+      <div class="eyebrow">XQL Reference</div>
+      <h2>The query language behind every hunt.</h2>
+      <p class="lede">A query is a chain of stages joined by pipes. Choose the data, set the time, filter early, shape the fields, then aggregate.</p>
+    </div>
+    <div class="panel"><div class="panel-h"><h3>How a query narrows the data</h3><span class="muted small">Each stage shrinks the rows (illustrative)</span></div><div id="xqlPipe"></div></div>
+    <div class="panel"><div class="panel-h"><h3>Stages</h3></div><div class="tblwrap"><table class="t" id="xqlStages"></table></div></div>
+    <div class="two">
+      <div class="panel"><div class="panel-h"><h3>Useful functions</h3></div><div class="tblwrap"><table class="t" id="xqlFuncs"></table></div></div>
+      <div class="panel"><div class="panel-h"><h3>Key fields</h3></div><div id="xqlFields" class="stack"></div></div>
+    </div>
+    <div class="panel"><div class="panel-h"><h3>Hunting patterns</h3><span class="muted small">Copy, replace the placeholders, run</span></div><div id="xqlPat"></div></div>
+  </section>
+
+  <!-- EVENT IDS -->
+  <section class="view" id="v-events" hidden>
+    <div class="head">
+      <div class="eyebrow">Event ID Reference</div>
+      <h2>Windows events every SOC analyst should recognize.</h2>
+      <p class="lede">Collected by the agent into xdr_data. Click Hunt to get the XQL for any event.</p>
+    </div>
+    <div class="panel"><div class="panel-h"><h3>Logon type decoder (event 4624 / 4625)</h3><span class="muted small">The logon type tells you how the account got in</span></div><div class="lt-grid" id="evLT"></div></div>
+    <div class="panel">
+      <div class="searchbox" style="margin-bottom:14px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="evq" type="text" placeholder="Filter by ID or keyword (kerberos, logon, service…)" aria-label="Filter events"></div>
+      <div class="tblwrap"><table class="t" id="evT"></table></div>
+    </div>
+    <div class="panel" id="evX" hidden><div class="panel-h"><h3 id="evXt"></h3></div><div id="evXq"></div></div>
+  </section>
+
+  <!-- GUIDE -->
+  <section class="view" id="v-guide" hidden>
+    <div class="head">
+      <div class="eyebrow">Platform Guide</div>
+      <h2>How to use IntelHunt, and how to get the most out of every alert.</h2>
+    </div>
+    <div class="kgrid"><div class="ktoc" id="gToc"></div><div class="stack" id="gBody"></div></div>
+  </section>
+
+  <!-- MATRIX -->
+  <section class="view" id="v-matrix" hidden>
+    <div class="head">
+      <div class="eyebrow">MITRE ATT&amp;CK Map</div>
+      <h2>Every alert in the library on the kill chain.</h2>
+      <p class="lede">Click any technique to open its hunt guide.</p>
+    </div>
+    <div class="panel"><div class="panel-h"><h3>Severity mix per tactic</h3></div><div id="mBars"></div></div>
+    <div class="legend"><span><i style="background:var(--crit)"></i>Critical</span><span><i style="background:var(--high)"></i>High</span><span><i style="background:var(--med)"></i>Medium</span><span><i style="background:var(--low)"></i>Low</span></div>
+    <div class="mx"><div class="mxg" id="mx"></div></div>
+  </section>
+
+  </main>
+  <footer class="copy">
+    <span>© <span id="yr">2026</span> <b>Hessa Albaqami</b>. All rights reserved.</span>
+    <span>IntelHunt · Under development · Queries use native XSIAM data (xdr_data and XDM)</span>
+  </footer>
+  </div>
+</div>
+
+<div class="pal" id="pal" hidden><div class="box" role="dialog" aria-label="Command palette"><input id="palIn" placeholder="Jump to an alert, tool or topic…" aria-label="Search"><div class="res" id="palRes"></div></div></div>
+<div class="toast" id="toast">Copied</div>
+
+<script src="assets/js/data-alerts.js"></script>
+<script src="assets/js/data-alerts-2.js"></script>
+<script src="assets/js/data-knowledge.js"></script>
+<script src="assets/js/data-logs.js"></script>
+<script src="assets/js/data-academy.js"></script>
+<script src="assets/js/diagrams.js"></script>
+<script src="assets/js/app.js"></script>
+<script src="assets/js/logs.js"></script>
+<script src="assets/js/academy.js"></script>
+
+</body>
+</html>
